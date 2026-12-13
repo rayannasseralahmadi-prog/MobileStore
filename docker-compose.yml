@@ -22,6 +22,7 @@ services:
       - "5002:8080"
     environment:
       ConnectionStrings__ItemsDb: "Data Source=/data/items.db"
+      Stock__Key: "${STOCK_SECRET:?STOCK_SECRET required}"
       Jwt__Key: "${JWT_SECRET:?JWT_SECRET required}"
     volumes:
       - items-data:/data
@@ -35,6 +36,8 @@ services:
       - "5003:8080"
     environment:
       ConnectionStrings__OrdersDb: "Data Source=/data/orders.db"
+      Services__ItemsUrl: "http://items-service:8080/"
+      Stock__Key: "${STOCK_SECRET:?STOCK_SECRET required}"
       Jwt__Key: "${JWT_SECRET:?JWT_SECRET required}"
     volumes:
       - orders-data:/data

@@ -12,4 +12,5 @@ public class ItemsDbContext : DbContext
     }
 
     public DbSet<Item> Items => Set<Item>();
+    public DbSet<StockPurchase> StockPurchases => Set<StockPurchase>();
 }

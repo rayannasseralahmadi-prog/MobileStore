@@ -52,6 +52,15 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<ItemsDbContext>();
 
     await context.Database.EnsureCreatedAsync();
+
+    await context.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "StockPurchases" (
+            "PurchaseKey" TEXT NOT NULL PRIMARY KEY,
+            "ItemId" INTEGER NOT NULL,
+            "Quantity" INTEGER NOT NULL,
+            "UnitPrice" TEXT NOT NULL
+        );
+        """);
 }
 
 Directory.CreateDirectory("/data/images");
