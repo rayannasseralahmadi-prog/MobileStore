@@ -1,7 +1,9 @@
 @using MobileStore.Client.Models
 @using MobileStore.Client.Services
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
 @inject StoreApi Api
+@inject IJSRuntime JS
 
 @if (Api.IsAdmin)
 {
@@ -27,7 +29,7 @@
             <h5>@(ProductForm.Id == 0 ? "Add Product" : "Edit Product")</h5>
 
             <label>Product name</label>
-            <input class="form-control mb-2" @bind="ProductForm.Name" />
+            <input class="form-control mb-2" @bind="ProductForm.Name" @ref="ProductNameInput" />
 
             <label>Brand</label>
             <input class="form-control mb-2" @bind="ProductForm.Brand" />
@@ -108,7 +110,7 @@
             <h5>@(UserForm.Id == 0 ? "Add Customer" : "Edit Customer")</h5>
 
             <label>Full name</label>
-            <input class="form-control mb-2" @bind="UserForm.FullName" />
+            <input class="form-control mb-2" @bind="UserForm.FullName" @ref="UserNameInput" />
 
             <label>Email</label>
             <input class="form-control mb-2" type="email"
@@ -198,6 +200,8 @@
     private string Error = "";
     private string Message = "";
     private bool Busy;
+    private ElementReference ProductNameInput;
+    private ElementReference UserNameInput;
 
     private class CustomerEntry
     {
@@ -259,7 +263,7 @@
         ProductForm = new();
     }
 
-    private void EditProduct(Product p)
+    private async Task EditProduct(Product p)
     {
         ProductForm = new Product
         {
@@ -270,6 +274,7 @@
             Price = p.Price,
             StockQuantity = p.StockQuantity
         };
+        await ProductNameInput.FocusAsync();
     }
 
     private Task SaveProduct() => Run(async () =>
@@ -296,6 +301,10 @@
 
     private Task DeleteProduct(int id) => Run(async () =>
     {
+        if (!await JS.InvokeAsync<bool>(
+            "confirm", "Delete this product?"))
+            return;
+
         await Api.SendAsync<object>(
             HttpMethod.Delete, $"api/items/{id}");
     });
@@ -317,7 +326,7 @@
         NewPassword = "";
     }
 
-    private void EditUser(CustomerEntry user)
+    private async Task EditUser(CustomerEntry user)
     {
         UserForm = new CustomerEntry
         {
@@ -327,6 +336,7 @@
             PhoneNumber = user.PhoneNumber,
             Role = user.Role
         };
+        await UserNameInput.FocusAsync();
     }
 
     private Task SaveUser() => Run(async () =>
@@ -361,6 +371,10 @@
 
     private Task DeleteUser(int id) => Run(async () =>
     {
+        if (!await JS.InvokeAsync<bool>(
+            "confirm", "Delete this customer?"))
+            return;
+
         await Api.SendAsync<object>(
             HttpMethod.Delete, $"api/users/{id}");
     });

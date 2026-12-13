@@ -34,8 +34,12 @@ public class StoreApi
         using var response = await _http.SendAsync(request);
 
         if (!response.IsSuccessStatusCode)
+        {
+            var detail = await response.Content.ReadAsStringAsync();
+
             throw new Exception(
-                $"Request failed: {(int)response.StatusCode} {response.ReasonPhrase}");
+                $"Request failed: {(int)response.StatusCode} - {detail}");
+        }
 
         if (response.StatusCode == System.Net.HttpStatusCode.NoContent)
             return default!;
