@@ -1,0 +1,300 @@
+@page "/"
+@using MobileStore.Client.Models
+@using MobileStore.Client.Services
+@inject StoreApi Api
+
+<PageTitle>MobileStore</PageTitle>
+
+<header class="store-header">
+    <h3>MobileStore</h3>
+
+    @if (Api.IsLoggedIn)
+    {
+        <div>
+            <span>@Api.Session?.FullName (@Api.Session?.Role)</span>
+            <button class="btn btn-outline-light ms-2"
+                    @onclick="Logout">Logout</button>
+        </div>
+    }
+    else
+    {
+        <span>Online Smartphone Store</span>
+    }
+</header>
+
+<section class="store-hero">
+    <small>THE SMARTPHONE STORE</small>
+    <h1>Find your next phone.</h1>
+    <p>Discover smartphones and shop online.</p>
+</section>
+
+<div class="container py-4">
+
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="alert alert-danger">@Error</div>
+    }
+
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <div class="alert alert-success">@Message</div>
+    }
+
+    @if (!Api.IsLoggedIn)
+    {
+        <section class="store-panel mb-4">
+            <h4>@(RegisterMode ? "Create Account" : "Login")</h4>
+
+            @if (RegisterMode)
+            {
+                <input class="form-control mb-2"
+                       placeholder="Full name" @bind="FullName" />
+
+                <input class="form-control mb-2"
+                       placeholder="Phone number" @bind="Phone" />
+            }
+
+            <input class="form-control mb-2"
+                   type="email" placeholder="Email" @bind="Email" />
+
+            <input class="form-control mb-3"
+                   type="password" placeholder="Password"
+                   @bind="Password" />
+
+            <button class="btn btn-primary"
+                    disabled="@Busy" @onclick="Authenticate">
+                @(RegisterMode ? "Register" : "Login")
+            </button>
+
+            <button class="btn btn-link"
+                    @onclick="ToggleRegistration">
+                @(RegisterMode ? "Back to Login" : "Create Account")
+            </button>
+        </section>
+    }
+
+
+    @if (Api.IsAdmin)
+    {
+        <AdminPanel OnChanged="Refresh" />
+    }
+
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Available Products</h3>
+        <button class="btn btn-outline-primary"
+                disabled="@Busy" @onclick="Refresh">Refresh</button>
+    </div>
+
+    @if (Products.Count == 0)
+    {
+        <p>No products available.</p>
+    }
+
+    @if (Api.IsLoggedIn && !Api.IsAdmin)
+    {
+        <div class="mb-3">
+            <label>Order quantity</label>
+            <input class="form-control" style="max-width:120px"
+                   type="number" min="1" max="100"
+                   @bind="Quantity" />
+        </div>
+    }
+
+    <div class="product-grid">
+
+        @foreach (var product in Products)
+        {
+            <article class="product-card">
+
+                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                {
+                    <img class="product-image"
+                         src="@product.ImageUrl"
+                         alt="@product.Name" />
+                }
+                else
+                {
+                    <div class="product-placeholder">PHONE</div>
+                }
+
+                <small class="text-muted">@product.Brand</small>
+                <h5>@product.Name</h5>
+                <p>@product.Description</p>
+                <h4>@product.Price.ToString("N2") SAR</h4>
+                <p>In stock: @product.StockQuantity</p>
+
+                @if (!Api.IsAdmin)
+                {
+                    <button class="btn btn-primary w-100"
+                            disabled="@(Busy || !Api.IsLoggedIn ||
+                                        product.StockQuantity == 0)"
+                            @onclick="() => CreateOrder(product.Id)">
+                        @(Api.IsLoggedIn ? "Add to Order" : "Login to Buy")
+                    </button>
+                }
+            </article>
+        }
+
+    </div>
+
+    @if (Api.IsLoggedIn)
+    {
+        <section class="store-panel mt-4">
+            <h3>@(Api.IsAdmin ? "All Orders" : "My Orders")</h3>
+
+            @if (Orders.Count == 0)
+            {
+                <p>No orders yet.</p>
+            }
+
+            @foreach (var order in Orders)
+            {
+                <div class="border-bottom py-3">
+                    <h5>Order #@order.Id - @order.ItemName</h5>
+                    <p>Quantity: @order.Quantity</p>
+                    <p>Total: @order.TotalPrice.ToString("N2") SAR</p>
+                    <p>Status: <strong>@order.Status</strong></p>
+
+                    @if (!Api.IsAdmin &&
+                        (order.Status == "Pending" ||
+                         order.Status == "Processing"))
+                    {
+                        <button class="btn btn-success"
+                                disabled="@Busy"
+                                @onclick="() => Buy(order.Id)">
+                            Buy Now
+                        </button>
+                    }
+
+                    @if (order.Status == "Pending" ||
+                         order.Status == "Rejected")
+                    {
+                        <button class="btn btn-outline-danger ms-2"
+                                disabled="@Busy"
+                                @onclick="() => DeleteOrder(order.Id)">
+                            Delete
+                        </button>
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private List<Product> Products = new();
+    private List<Order> Orders = new();
+
+    private string Email = "";
+    private string Password = "";
+    private string FullName = "";
+    private string Phone = "";
+
+    private string Error = "";
+    private string Message = "";
+
+    private bool Busy;
+    private bool RegisterMode;
+    private int Quantity = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Refresh();
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        if (Busy) return;
+
+        Busy = true;
+        Error = "";
+        Message = "";
+
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Error = ex.Message;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task LoadData()
+    {
+        Products = await Api.GetProductsAsync();
+
+        if (Api.IsLoggedIn)
+            Orders = await Api.GetOrdersAsync();
+        else
+            Orders.Clear();
+    }
+
+    private Task Refresh() => Run(LoadData);
+
+    private void ToggleRegistration()
+    {
+        RegisterMode = !RegisterMode;
+        Error = "";
+        Message = "";
+        Password = "";
+    }
+
+    private Task Authenticate() => Run(async () =>
+    {
+        if (RegisterMode)
+        {
+            await Api.RegisterAsync(
+                FullName, Email, Password, Phone);
+        }
+
+        await Api.LoginAsync(Email, Password);
+
+        Password = "";
+        RegisterMode = false;
+
+        await LoadData();
+
+        Message = "Login successful.";
+    });
+
+    private void Logout()
+    {
+        Api.Logout();
+        Orders.Clear();
+        Password = "";
+        Error = "";
+        Message = "Logged out successfully.";
+    }
+
+    private Task CreateOrder(int itemId) => Run(async () =>
+    {
+        await Api.CreateOrderAsync(itemId, Quantity);
+
+        await LoadData();
+
+        Message = "Order created successfully.";
+    });
+
+    private Task Buy(int id) => Run(async () =>
+    {
+        await Api.BuyAsync(id);
+
+        await LoadData();
+
+        Message = "Purchase completed successfully.";
+    });
+
+    private Task DeleteOrder(int id) => Run(async () =>
+    {
+        await Api.DeleteOrderAsync(id);
+
+        await LoadData();
+
+        Message = "Order deleted successfully.";
+    });
+}

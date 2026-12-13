@@ -44,6 +44,18 @@ services:
     networks:
       - mobilestore-network
 
+  frontend:
+    build: ./MobileStore.Client
+    container_name: mobilestore-frontend
+    ports:
+      - "5004:80"
+    depends_on:
+      - users-service
+      - items-service
+      - orders-service
+    networks:
+      - mobilestore-network
+
 networks:
   mobilestore-network:
     driver: bridge

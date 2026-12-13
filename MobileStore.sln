@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ItemsService", "ItemsServic
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdersService", "OrdersService\OrdersService.csproj", "{7E06D025-84CE-451E-91E7-7887FEEE3822}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MobileStore.Client", "MobileStore.Client\MobileStore.Client.csproj", "{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{7E06D025-84CE-451E-91E7-7887FEEE3822}.Release|x64.Build.0 = Release|Any CPU
 		{7E06D025-84CE-451E-91E7-7887FEEE3822}.Release|x86.ActiveCfg = Release|Any CPU
 		{7E06D025-84CE-451E-91E7-7887FEEE3822}.Release|x86.Build.0 = Release|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Debug|x64.Build.0 = Debug|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Debug|x86.Build.0 = Debug|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Release|x64.ActiveCfg = Release|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Release|x64.Build.0 = Release|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Release|x86.ActiveCfg = Release|Any CPU
+		{D2FA4419-02EE-4AF1-A85F-9E9E8135A8E5}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
