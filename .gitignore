@@ -432,3 +432,5 @@ FodyWeavers.xsd
 *.db-wal
 **/bin/
 **/obj/
+
+node_modules/
